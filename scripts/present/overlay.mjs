@@ -21,6 +21,8 @@ export function hexToRgba(hex, opacityPercent) {
  * @property {() => number} [now]            Server time, for synchronizing the end of timed pictures
  * @property {HTMLElement} [parent]          Where the overlay is added. Defaults to document.body
  * @property {boolean} [canForceClose]       Show the "Close for everyone" button (GMs viewing someone else's picture)
+ * @property {object} [media]               Playback options for video and YouTube (volume, muted, ...)
+ * @property {(record: object, media?: object) => import("./media-view.mjs").MediaView} [createMedia]  Replaces the media view factory (tests)
  * @property {(record: object) => ({start: (fadeMs: number) => void, stop: (fadeMs: number) => void}|null)} [createSound]
  * @property {object} [hooks]
  * @property {() => void} [hooks.onInput]    The user clicked the overlay
@@ -72,7 +74,7 @@ export class Overlay {
     const { hooks } = this.#opts;
     const fade = record.fadeMs;
 
-    this.#media = createMediaView(record);
+    this.#media = (this.#opts.createMedia ?? createMediaView)(record, this.#opts.media);
     const stage = h("div", { class: "isc-stage" }, this.#media.element);
     this.#root = h(
       "div",

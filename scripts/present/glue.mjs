@@ -5,6 +5,7 @@ import { t } from "../util/i18n.mjs";
 import { PresentationController } from "./controller.mjs";
 import { Overlay } from "./overlay.mjs";
 import { createPictureButton } from "./picture-button.mjs";
+import { createSoundBite } from "./sound-bite.mjs";
 
 /*
  * Foundry-specific part of the presentation engine: it connects the controller to users, settings,
@@ -19,6 +20,27 @@ let controller = null;
 const IGNORED_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock", "NumLock", "ScrollLock", "AltGraph", "Dead", "Process"]);
 
 const setting = key => game.settings.get(MODULE_ID, key);
+
+/** This client's picture sound volume as a factor from 0 to 1. */
+const clientVolume = () => setting(SETTINGS.SOUND_VOLUME) / 100;
+
+/** Foundry's interface volume, which also applies to videos, as a factor from 0 to 1. */
+function interfaceVolume() {
+  try {
+    const slider = game.settings.get("core", "globalInterfaceVolume");
+    const convert = foundry.audio?.AudioHelper?.inputToVolume;
+    return typeof convert === "function" ? convert(slider) : slider ** 2;
+  } catch {
+    return 1;
+  }
+}
+
+/** Create a sound on Foundry's interface channel, the same channel as other interface sounds. */
+function createFoundrySound(src) {
+  const context = game.audio?.interface;
+  if (!context) return null;
+  return game.audio.create({ src, context, singleton: false });
+}
 
 /** Build the controller environment from the running Foundry world. */
 function createEnv() {
@@ -64,6 +86,16 @@ function createEnv() {
       return new Overlay(record, {
         now: () => game.time.serverTime,
         canForceClose: game.user.isGM && record.userId !== game.user.id,
+        media: {
+          volume: () => clientVolume() * interfaceVolume(),
+          muted: () => setting(SETTINGS.MUTE_SOUNDS)
+        },
+        createSound: soundRecord =>
+          createSoundBite(soundRecord, {
+            createSound: createFoundrySound,
+            clientVolume,
+            muted: () => setting(SETTINGS.MUTE_SOUNDS)
+          }),
         hooks
       });
     },

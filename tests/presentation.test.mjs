@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { hasFfmpeg } from "./server.mjs";
 
 /*
  * Multi-client simulation. One page hosts several "clients", each with its own controller and its
@@ -379,6 +380,40 @@ export default [
       await page.evaluate(() => window.__world.clients.get("gm").controller.closeOwn());
       await waitAll(page, ["gm", "p1"], 0);
       assert.deepEqual(await stored(page), []);
+    }
+  },
+  {
+    name: "a video that plays to its end is over for everyone and leaves no Picture button",
+    async run({ page }) {
+      if (!hasFfmpeg) {
+        console.log("       (skipped: ffmpeg is not installed, so the video fixtures cannot be generated)");
+        return;
+      }
+      await setupWorld(page);
+      await addClients(page, [["gm", "u1", true], ["p1", "u2", false]]);
+      await present(page, "gm", { mediaType: "video", src: "/fixtures/clip-10.webm" });
+      await waitAll(page, ["gm", "p1"], 1);
+      await waitAll(page, ["gm", "p1"], 0, 5000);
+      assert.equal(await buttons(page, "p1"), 0);
+      assert.deepEqual(await stored(page), []);
+    }
+  },
+  {
+    name: "a viewer's video that ends first does not offer the Picture button while the others still watch",
+    async run({ page }) {
+      if (!hasFfmpeg) {
+        console.log("       (skipped: ffmpeg is not installed, so the video fixtures cannot be generated)");
+        return;
+      }
+      await setupWorld(page);
+      await addClients(page, [["gm", "u1", true], ["p1", "u2", false]]);
+      await present(page, "gm", { mediaType: "video", src: "/fixtures/clip-30.webm" });
+      await waitAll(page, ["gm", "p1"], 1);
+      // Simulate the viewer's video ending earlier than the presenter's.
+      await page.evaluate(() => document.querySelector('[data-client="p1"] video').dispatchEvent(new Event("ended")));
+      await waitOverlays(page, "p1", 0);
+      assert.equal(await buttons(page, "p1"), 0);
+      assert.equal(await overlays(page, "gm"), 1);
     }
   }
 ];
