@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Image Showcase test harness</title>
+  <link rel="stylesheet" href="/styles/module.css">
+  <style>
+    html, body { margin: 0; background: #2b2b2b; color: #ddd; font-family: sans-serif; }
+    #root { width: 700px; }
+  </style>
+  <script type="module">
+    // Minimal stand-ins for the Foundry globals the pure UI modules touch.
+    const lang = await (await fetch("/lang/en.json")).json();
+    const lookup = key => key.split(".").reduce((node, part) => node?.[part], lang);
+
+    globalThis.game = {
+      i18n: {
+        localize(key, data) {
+          const value = lookup(key);
+          if (typeof value !== "string") return key;
+          return data ? value.replace(/\{(\w+)\}/g, (_, name) => data[name] ?? `{${name}}`) : value;
+        }
+      }
+    };
+    globalThis.harnessReady = true;
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+</body>
+</html>

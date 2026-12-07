@@ -1,7 +1,314 @@
 /*
  * Styles for FoundryVTT Image Showcase.
  *
- * Scope every rule under a class owned by this module (for example
- * ".foundryvtt-image-showcase") so nothing leaks into core or other packages.
- * Prefer Foundry's own CSS variables (--color-*, --font-*) over hard-coded values.
+ * Every rule is scoped under a class owned by this module (prefix "isc-") so nothing leaks
+ * into core or other packages. Foundry's own CSS variables are used where they exist.
  */
+
+/* ------------------------------------------------------------------------------------------------
+ * Catalogue page
+ * --------------------------------------------------------------------------------------------- */
+
+.isc-catalogue {
+  --isc-tile: 150px;
+  --isc-gap: 8px;
+  --isc-radius: 6px;
+  --isc-delete-size: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0 12px;
+}
+
+.isc-catalogue .isc-toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.isc-catalogue .isc-btn {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 84px;
+  padding: 0 14px;
+  line-height: 1.9;
+  cursor: pointer;
+}
+
+.isc-catalogue .isc-btn.active {
+  background: var(--color-warm-2, #7a4b1e);
+  color: var(--color-light-1, #fff);
+  border-color: var(--color-warm-3, #a2652a);
+}
+
+.isc-catalogue .isc-empty {
+  margin: 12px 0;
+  opacity: 0.75;
+  font-style: italic;
+}
+
+/* Square tiles of a fixed pixel size. The column count follows the width of the sheet. */
+.isc-catalogue .isc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--isc-tile));
+  grid-auto-rows: var(--isc-tile);
+  gap: var(--isc-gap);
+  justify-content: start;
+}
+
+.isc-catalogue .isc-tile {
+  position: relative;
+  width: var(--isc-tile);
+  height: var(--isc-tile);
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--isc-radius);
+  background: #000;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 45%);
+  cursor: default;
+  user-select: none;
+}
+
+.isc-catalogue:not(.isc-editing) .isc-tile[role="listitem"] {
+  cursor: pointer;
+}
+
+.isc-catalogue .isc-tile:focus-visible {
+  outline: 2px solid var(--color-warm-3, #e8a33d);
+  outline-offset: 1px;
+}
+
+.isc-catalogue .isc-thumb-wrap {
+  width: 100%;
+  height: 100%;
+}
+
+.isc-catalogue .isc-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.isc-catalogue .isc-thumb-blocked {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #888;
+  font-size: calc(var(--isc-tile) * 0.3);
+  pointer-events: auto;
+}
+
+.isc-catalogue .isc-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 60%);
+  color: #fff;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+/* Name stripe: full tile width, one fifth of the tile height, text cut with an ellipsis. */
+.isc-catalogue .isc-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20%;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  background: rgb(0 0 0 / 65%);
+  color: #fff;
+  font-size: clamp(11px, calc(var(--isc-tile) * 0.085), 16px);
+  line-height: 1;
+  transition: transform 120ms ease-out;
+}
+
+.isc-catalogue .isc-name > span {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.isc-catalogue.isc-name-hover .isc-name {
+  transform: translateY(100%);
+}
+
+.isc-catalogue.isc-name-hover .isc-tile:hover .isc-name,
+.isc-catalogue.isc-name-hover .isc-tile:focus-visible .isc-name,
+.isc-catalogue.isc-name-hover.isc-editing .isc-name {
+  transform: translateY(0);
+}
+
+/* Edit mode: tiles shake slightly and show a delete button. */
+@keyframes isc-shake {
+  0% { transform: rotate(-1.1deg) translate(0, 0); }
+  25% { transform: rotate(1deg) translate(1px, 0); }
+  50% { transform: rotate(-0.8deg) translate(-1px, 1px); }
+  75% { transform: rotate(0.9deg) translate(0, -1px); }
+  100% { transform: rotate(-1.1deg) translate(0, 0); }
+}
+
+.isc-catalogue.isc-editing .isc-tile {
+  animation: isc-shake 0.38s infinite ease-in-out;
+  cursor: grab;
+}
+
+.isc-catalogue.isc-editing .isc-tile:nth-child(2n) {
+  animation-duration: 0.44s;
+  animation-direction: reverse;
+}
+
+.isc-catalogue.isc-editing .isc-tile:nth-child(3n) {
+  animation-delay: -0.17s;
+}
+
+.isc-catalogue.isc-editing .isc-tile.isc-dragging {
+  opacity: 0.4;
+  animation: none;
+}
+
+.isc-catalogue .isc-tile.isc-drop-before {
+  box-shadow: -4px 0 0 0 var(--color-warm-3, #e8a33d);
+}
+
+.isc-catalogue .isc-tile.isc-drop-after {
+  box-shadow: 4px 0 0 0 var(--color-warm-3, #e8a33d);
+}
+
+.isc-catalogue .isc-delete {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--isc-delete-size);
+  height: var(--isc-delete-size);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #c0392b;
+  color: #fff;
+  font-size: 22px;
+  font-weight: bold;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 60%);
+}
+
+.isc-catalogue .isc-delete:hover,
+.isc-catalogue .isc-delete:focus-visible {
+  background: #e74c3c;
+}
+
+.isc-catalogue.isc-reduce-motion .isc-tile,
+.isc-catalogue.isc-reduce-motion .isc-name {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isc-catalogue .isc-tile,
+  .isc-catalogue .isc-name {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Item settings window
+ * --------------------------------------------------------------------------------------------- */
+
+.isc-item-dialog .isc-form {
+  padding: 4px 2px;
+}
+
+.isc-item-dialog .isc-form-error {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: rgb(192 57 43 / 18%);
+  border: 1px solid #c0392b;
+}
+
+.isc-item-dialog .form-fields {
+  gap: 6px;
+  align-items: center;
+}
+
+.isc-item-dialog .isc-chip {
+  flex: 0 0 auto;
+  padding: 1px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border-light-primary, #888);
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+
+.isc-item-dialog .isc-chip[data-media="unknown"] {
+  border-color: #c0392b;
+}
+
+.isc-item-dialog .isc-browse {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.isc-item-dialog .isc-output {
+  flex: 0 0 3.2em;
+  text-align: right;
+}
+
+.isc-item-dialog .isc-infinite {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.isc-item-dialog .isc-infinity {
+  font-size: 1.6em;
+  line-height: 1;
+}
+
+.isc-item-dialog .isc-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.isc-item-dialog .isc-disabled {
+  opacity: 0.55;
+}
+
+.isc-item-dialog .isc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.isc-item-dialog .isc-video-note {
+  margin: 0 0 8px;
+}

@@ -1,9 +1,154 @@
 {
   "IMAGESHOWCASE": {
+    "Sheet": {
+      "Catalogue": "Image Showcase Catalogue",
+      "Journal": "FoundryVTT Image Showcase"
+    },
+    "Toolbar": {
+      "New": "+ New",
+      "Edit": "Edit",
+      "Done": "Done"
+    },
+    "Grid": {
+      "Empty": "This catalogue is empty.",
+      "EmptyManage": "This catalogue is empty. Use \"+ New\" to add a picture, GIF, video or YouTube link.",
+      "Delete": "Remove from catalogue",
+      "YoutubeDisabled": "YouTube links are disabled in this world."
+    },
+    "Delete": {
+      "Title": "Remove from catalogue",
+      "Confirm": "Remove \"{name}\" from this catalogue? The file itself is not deleted."
+    },
+    "Item": {
+      "TitleNew": "New Catalogue Item",
+      "TitleEdit": "Item Settings",
+      "DefaultName": "Picture {number}",
+      "Source": "Source",
+      "SourcePlaceholder": "File path or YouTube link",
+      "SourceHint": "Choose an image, GIF or video file, or paste a YouTube link.",
+      "SourceUnknown": "Unsupported",
+      "Browse": "Browse",
+      "Name": "Name",
+      "ShowType": "Show Type",
+      "FillType": "Fill Type",
+      "FillTypeHint": "Only used by the Fullscreen show type.",
+      "Fade": "Show/Hide Fade (ms)",
+      "FadeHint": "Duration of the fade in and of the fade out. Also fades the sound.",
+      "Duration": "Show Duration (ms)",
+      "DurationHint": "How long the picture stays, not counting the fades. Disabled while the infinity toggle is on.",
+      "Infinite": "Show until closed",
+      "InfiniteHint": "On: the picture stays until the user who showed it clicks or presses a key.",
+      "VideoLengthNote": "Videos play once and then fade out. Show duration does not apply.",
+      "BgColor": "Background Color",
+      "BgOpacity": "Background Opacity",
+      "BgOpacityHint": "How dark the background behind the picture is.",
+      "Sound": "Sound Bite",
+      "SoundNone": "No sound",
+      "SoundStored": "(not found in your playlists)",
+      "SoundVolume": "Sound Volume",
+      "SoundLoop": "Loop",
+      "SoundVideoNote": "Videos use their own audio. A Sound Bite can only be added to pictures.",
+      "Save": "Save",
+      "Cancel": "Cancel"
+    },
+    "ShowType": {
+      "fullscreen": "Fullscreen",
+      "large": "Large (75% of the screen)",
+      "half": "Half screen (50%)",
+      "small": "Small (25%)",
+      "original": "Original size"
+    },
+    "FillType": {
+      "contain": "Best fit",
+      "cover": "Cover (crop to fill)",
+      "fill": "Stretch",
+      "none": "Original size"
+    },
+    "NameStripe": {
+      "always": "Always visible",
+      "hover": "Only on hover"
+    },
+    "MediaType": {
+      "image": "Image / GIF",
+      "video": "Video file",
+      "youtube": "YouTube"
+    },
+    "Errors": {
+      "InvalidSource": "Enter a supported file (image, GIF, webm, mp4, m4v, ogv) or a YouTube link.",
+      "YoutubeDisabled": "YouTube links are disabled in this world.",
+      "PresentingUnavailable": "Showing pictures is not available yet."
+    },
     "Settings": {
-      "Debug": {
+      "defaultFadeMs": {
+        "Name": "Default Fade (ms)",
+        "Hint": "Starting value of the fade in and out for new catalogue items. Each item can override it."
+      },
+      "defaultDurationMs": {
+        "Name": "Default Show Duration (ms)",
+        "Hint": "Starting value of the show duration for new catalogue items, not counting the fades. Each item can override it."
+      },
+      "defaultShowType": {
+        "Name": "Default Show Type",
+        "Hint": "Starting show type for new catalogue items."
+      },
+      "defaultFillType": {
+        "Name": "Default Fill Type",
+        "Hint": "Starting fill type for new catalogue items."
+      },
+      "defaultBgColor": {
+        "Name": "Default Background Color",
+        "Hint": "Starting background color for new catalogue items."
+      },
+      "defaultBgOpacity": {
+        "Name": "Default Background Opacity (%)",
+        "Hint": "Starting background opacity for new catalogue items. 100 is fully black."
+      },
+      "defaultInfinite": {
+        "Name": "Show Until Closed by Default",
+        "Hint": "New catalogue items stay on screen until the presenter closes them."
+      },
+      "allowYoutube": {
+        "Name": "Allow YouTube Links",
+        "Hint": "When disabled, YouTube items cannot be added or shown. Showing one loads content from YouTube in every player's browser."
+      },
+      "allowLocalDismiss": {
+        "Name": "Players Can Dismiss Pictures for Themselves",
+        "Hint": "When disabled, only the user who showed a picture, or a GM, can close it."
+      },
+      "tileSize": {
+        "Name": "Catalogue Tile Size (px)",
+        "Hint": "Size of the square previews in catalogues on this device. A wider Journal shows more columns, never larger tiles."
+      },
+      "nameStripe": {
+        "Name": "Picture Names",
+        "Hint": "When the name stripe at the bottom of each preview is shown."
+      },
+      "soundVolume": {
+        "Name": "Picture Sound Volume (%)",
+        "Hint": "Volume of sounds that play with shown pictures on this device."
+      },
+      "muteSounds": {
+        "Name": "Mute Picture Sounds",
+        "Hint": "Do not play sounds that come with shown pictures on this device."
+      },
+      "reduceMotion": {
+        "Name": "Reduce Motion",
+        "Hint": "Do not shake tiles in edit mode and skip the overlay glow effects on this device."
+      },
+      "confirmDelete": {
+        "Name": "Confirm Before Removing",
+        "Hint": "Ask for confirmation before removing an item from a catalogue."
+      },
+      "debug": {
         "Name": "Debug Logging",
         "Hint": "Print additional diagnostic messages to the browser console. Applies to this browser only."
+      }
+    }
+  },
+  "TYPES": {
+    "JournalEntryPage": {
+      "foundryvtt-image-showcase": {
+        "catalogue": "Image Showcase Catalogue"
       }
     }
   }

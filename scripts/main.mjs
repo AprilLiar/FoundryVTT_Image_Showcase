@@ -1,13 +1,15 @@
-import { MODULE_ID } from "./constants.mjs";
+import { I18N_ROOT, MODULE_ID, PAGE_TYPE } from "./constants.mjs";
+import { CatalogueModel } from "./data/catalogue-model.mjs";
 import { logger } from "./logger.mjs";
 import { registerSettings } from "./settings.mjs";
+import { CatalogueSheet } from "./ui/catalogue-sheet.mjs";
 
 /*
  * Entry point, loaded through "esmodules" in module.json.
  *
  * Hook order on a client (Foundry V14): init -> i18nInit -> setup -> ready.
- *  - init:     register settings, sheets, CONFIG entries; no documents or UI yet
- *  - i18nInit: translations are loaded (use game.i18n here, not earlier)
+ *  - init:     register settings and data models; no documents or UI yet
+ *  - i18nInit: translations are loaded, so sheet labels can be localized here
  *  - setup:    documents and settings are initialized, UI and canvas are not
  *  - ready:    everything is available, including game.user and the UI
  */
@@ -15,6 +17,23 @@ import { registerSettings } from "./settings.mjs";
 Hooks.once("init", () => {
   logger.info("Initializing");
   registerSettings();
+
+  // The catalogue is a Journal page subtype. It is also declared under "documentTypes" in module.json.
+  CONFIG.JournalEntryPage.dataModels[PAGE_TYPE] = CatalogueModel;
+  CONFIG.JournalEntryPage.typeIcons ??= {};
+  CONFIG.JournalEntryPage.typeIcons[PAGE_TYPE] = "fa-solid fa-images";
+
+  // Public API for macros and other modules.
+  game.modules.get(MODULE_ID).api = {};
+});
+
+Hooks.once("i18nInit", () => {
+  const { DocumentSheetConfig } = foundry.applications.apps;
+  DocumentSheetConfig.registerSheet(foundry.documents.JournalEntryPage, MODULE_ID, CatalogueSheet, {
+    types: [PAGE_TYPE],
+    makeDefault: true,
+    label: game.i18n.localize(`${I18N_ROOT}.Sheet.Catalogue`)
+  });
 });
 
 Hooks.once("ready", () => {

@@ -26,6 +26,11 @@
       "path": "lang/en.json"
     }
   ],
+  "documentTypes": {
+    "JournalEntryPage": {
+      "catalogue": {}
+    }
+  },
   "url": "https://github.com/AprilLiar/FoundryVTT_Image_Showcase",
   "manifest": "https://github.com/AprilLiar/FoundryVTT_Image_Showcase/releases/latest/download/module.json",
   "bugs": "https://github.com/AprilLiar/FoundryVTT_Image_Showcase/issues",
