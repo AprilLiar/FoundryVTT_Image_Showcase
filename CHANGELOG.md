@@ -13,3 +13,4 @@ First release. Built for Foundry VTT 14 (verified on 14.371), tested only outsid
 - Full-screen presentation overlay for all users with fade in and out, timed or infinite holds, replacement with a crossfade, local dismissal with a glowing "Picture" button, GM force close, and recovery after reconnect, reload and late join.
 - Support for GIFs, video files (webm, mp4, m4v, ogv) and YouTube links.
 - World and client module settings, and a small macro API.
+- Release workflow that publishes a release automatically when `main` has a version without one.

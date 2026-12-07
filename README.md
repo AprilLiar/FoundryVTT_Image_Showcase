@@ -108,15 +108,12 @@ node tests/run.mjs overlay
 
 ### Releasing
 
-1. Update `CHANGELOG.md`.
-2. Tag a commit and push the tag. The tag must look like `v1.2.3`.
+Releases are automatic and need no local commands:
 
-```bash
-git tag v0.1.0
-git push origin v0.1.0
-```
+1. Raise `version` in `module.json` and describe the change in a new `## [x.y.z]` section of `CHANGELOG.md`.
+2. Merge the change to `main`.
 
-The `Release` workflow writes the version and download URLs into `module.json`, builds `module.zip`, and publishes a GitHub release with both files attached.
+The `Release` workflow sees a version without a release, writes the version and download URLs into `module.json`, builds `module.zip`, creates the tag `vX.Y.Z` and publishes a GitHub release with both files attached and the changelog section as notes. Pushes that do not change the version do nothing. The workflow can also be started from the Actions tab (Run workflow), and pushing a tag such as `v1.2.3` by hand still works.
 
 ## License
 
