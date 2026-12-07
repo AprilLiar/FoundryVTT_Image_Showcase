@@ -1,7 +1,7 @@
 {
   "id": "foundryvtt-image-showcase",
   "title": "FoundryVTT Image Showcase",
-  "description": "A system-agnostic module that improves the usage of the core Journals.",
+  "description": "Adds an Image Showcase catalogue page type to the core Journals: a grid of pictures, GIFs, videos and YouTube links that can be shown full screen to every player with fades and sound.",
   "version": "0.1.0",
   "authors": [
     {

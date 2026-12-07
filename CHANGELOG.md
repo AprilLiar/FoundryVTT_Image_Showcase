@@ -2,7 +2,14 @@
 
 All notable changes to this module are documented here.
 
-## [Unreleased]
+## [0.1.0]
+
+First release. Built for Foundry VTT 14 (verified on 14.371), tested only outside of Foundry (see the README).
 
 ### Added
-- Initial module skeleton for Foundry VTT 14 (verified on 14.371): manifest, ES module entry point, settings registration, English localization, stylesheet, and tag-triggered release workflow.
+- Journal page type "Image Showcase Catalogue": a square grid with a fixed tile size, **+ New**, an edit mode (shaking tiles, delete buttons, double-click settings, drag to reorder) and a name stripe on every tile.
+- Alternative Journal sheet named "FoundryVTT Image Showcase".
+- Per-item settings: name, show type, fill type, fade, show duration, infinite, background color and opacity, and a Sound Bite from the playlists with volume and loop.
+- Full-screen presentation overlay for all users with fade in and out, timed or infinite holds, replacement with a crossfade, local dismissal with a glowing "Picture" button, GM force close, and recovery after reconnect, reload and late join.
+- Support for GIFs, video files (webm, mp4, m4v, ogv) and YouTube links.
+- World and client module settings, and a small macro API.

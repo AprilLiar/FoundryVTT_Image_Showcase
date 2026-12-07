@@ -4,6 +4,7 @@ import { logger } from "./logger.mjs";
 import { getController, setupPresentation } from "./present/glue.mjs";
 import { registerSettings } from "./settings.mjs";
 import { CatalogueSheet } from "./ui/catalogue-sheet.mjs";
+import { ImageShowcaseEntrySheet } from "./ui/entry-sheet.mjs";
 
 /*
  * Entry point, loaded through "esmodules" in module.json.
@@ -34,6 +35,12 @@ Hooks.once("i18nInit", () => {
     types: [PAGE_TYPE],
     makeDefault: true,
     label: game.i18n.localize(`${I18N_ROOT}.Sheet.Catalogue`)
+  });
+
+  // The alternative Journal sheet, named like the module. Not the default: the user picks it per entry.
+  DocumentSheetConfig.registerSheet(foundry.documents.JournalEntry, MODULE_ID, ImageShowcaseEntrySheet, {
+    makeDefault: false,
+    label: game.i18n.localize(`${I18N_ROOT}.Sheet.Journal`)
   });
 });
 

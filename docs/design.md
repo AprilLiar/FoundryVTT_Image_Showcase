@@ -1,6 +1,6 @@
 # Design: Image Showcase catalogue
 
-Status: DRAFT, awaiting sign-off. No feature code has been written yet.
+Status: IMPLEMENTED in version 0.1.0 with the decisions below (all proposals in section 9 were accepted as written, except that the optional extras of proposal 4 and 5 that were not marked as recommended are not built). Verified only against the Foundry V14 type definitions and in a headless browser, never in a running Foundry.
 
 ## 1. Goal
 
@@ -72,7 +72,7 @@ Proposed additions, in the proposal list in section 9.
 - Sound: the file path is stored with the item (plus the playlist and sound names for display), so players who cannot see the playlist can still hear it.
 - The overlay is a plain element added above all other UI, not an application window, so it has no header.
 
-### To verify before coding (not confirmed in the docs I could read)
+### Verification status
 
 1. Registering a custom JournalEntryPage subtype in V14: `documentTypes` in the manifest, the data model registration, the sheet registration and the type name localization.
 2. That a non-GM user can write flags on their own User document.
@@ -81,6 +81,8 @@ Proposed additions, in the proposal list in section 9.
 5. The audio API and volume channels for fading a sound.
 6. Loading the YouTube player API from a module, and any browser or Foundry restrictions.
 7. The `styles` manifest field format (see `foundry-v14-notes.md`).
+
+Items 1, 3, 4, 5 and 7 were checked against the V14 type definitions (see `foundry-v14-notes.md`). Items 2 and 6 and the behavior of the whole module inside a running Foundry are still unverified: a non-GM user writing flags on their own User document, and YouTube loading and autoplay in Foundry's browser context. Test these first.
 
 ## 8. Module settings
 
@@ -97,7 +99,7 @@ Recommended:
 - Client: grid tile size.
 - Client: name stripe always visible or on hover only.
 - Client: picture sound volume and a mute switch.
-- Client: reduce motion (no shaking tiles, shorter fades).
+- Client: reduce motion (no shaking tiles and no glowing button; the fade times are the user's own artistic choice and stay as configured).
 - Client: confirm before deleting an item, default on.
 - Client: debug logging (already present).
 

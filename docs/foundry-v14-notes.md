@@ -77,6 +77,17 @@ Unverified:
 - `game.settings.register(namespace, key, { name, hint, scope, config, type, default, onChange, requiresReload, choices })`. Scopes are `world`, `client`, `user`. `type` accepts a constructor such as `Boolean` or a data field instance.
 - `game.i18n` is a `foundry.helpers.Localization`. Methods include `localize(key, data)` and `has(key)`. Placeholders use `{name}` syntax. Handlebars helper: `{{localize "KEY" name="value"}}`.
 
+## Implementation notes (checked against the V14 type definitions, not a running Foundry)
+
+Source: `@league-of-foundry-developers/foundry-vtt-types` 14.370 (beta). Type definitions show the shape of the API, not how it behaves at runtime.
+
+- Audio: `game.audio.create({src, context, singleton, preload, autoplay})` returns a `foundry.audio.Sound`. `Sound#play({volume, loop, fade, offset, onended})` resolves once playback started (before the fade-in finishes). `Sound#stop({fade})` resolves after the fade-out. `game.audio.interface` is the context used for interface sounds, which the module uses for the Sound Bite. `game.audio.unlock` and `game.audio.locked` describe the browser autoplay lock.
+- Time: `game.time.serverTime` is a server-synchronized clock in milliseconds. It restarts with every world launch, which is why the module stores `wallStart` next to `startedAt` and treats records whose two clocks disagree as stale.
+- Users: presentation records live in `flags.foundryvtt-image-showcase.presentation` of the presenting `User`. Every client reacts to the `updateUser` hook. Whether a non-GM user may update flags on their own User is believed to be allowed but is unverified.
+- Journal pages: custom subtype `foundryvtt-image-showcase.catalogue` is declared under `documentTypes` in the manifest and given a `TypeDataModel` through `CONFIG.JournalEntryPage.dataModels`. Its sheet extends `JournalEntryPageHandlebarsSheet` with `EDIT_PARTS` and `VIEW_PARTS`.
+- Sheets are registered in the `i18nInit` hook so their labels can be localized.
+- The IFrame API of YouTube (`https://www.youtube.com/iframe_api`) is loaded as a normal script tag. Player events used: `onReady`, `onStateChange` (ended is 0), `onError`, `onAutoplayBlocked`.
+
 ## Releases (partly verified)
 
 - Each release needs its own manifest whose `download` points at that release's zip. Updates are detected by comparing the `version` in the manifest (verified).
