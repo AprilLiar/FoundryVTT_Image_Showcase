@@ -73,10 +73,17 @@
       "video": "Video file",
       "youtube": "YouTube"
     },
+    "Presentation": {
+      "PictureButton": "Picture",
+      "PictureButtonHint": "Show the current picture again",
+      "ForceClose": "Close for everyone",
+      "ForceCloseHint": "Close this picture for all players"
+    },
     "Errors": {
       "InvalidSource": "Enter a supported file (image, GIF, webm, mp4, m4v, ogv) or a YouTube link.",
       "YoutubeDisabled": "YouTube links are disabled in this world.",
-      "PresentingUnavailable": "Showing pictures is not available yet."
+      "PresentingUnavailable": "Showing pictures is not available yet.",
+      "PresentFailed": "The picture could not be shown."
     },
     "Settings": {
       "defaultFadeMs": {

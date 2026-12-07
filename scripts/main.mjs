@@ -1,6 +1,7 @@
 import { I18N_ROOT, MODULE_ID, PAGE_TYPE } from "./constants.mjs";
 import { CatalogueModel } from "./data/catalogue-model.mjs";
 import { logger } from "./logger.mjs";
+import { getController, setupPresentation } from "./present/glue.mjs";
 import { registerSettings } from "./settings.mjs";
 import { CatalogueSheet } from "./ui/catalogue-sheet.mjs";
 
@@ -40,4 +41,16 @@ Hooks.once("ready", () => {
   const module = game.modules.get(MODULE_ID);
   logger.info(`Ready (version ${module?.version ?? "unknown"})`);
   logger.debug("Debug logging is enabled");
+
+  const controller = setupPresentation();
+  Object.assign(module.api, {
+    /** Show a catalogue item (a plain item object) to everyone. */
+    present: entry => controller.present(entry),
+    /** Close the picture this user is presenting, for everyone. */
+    close: () => controller.closeOwn(),
+    /** GM only: close the active picture for everyone, whoever started it. */
+    forceClose: () => controller.forceClose(),
+    /** The record of the picture that is currently active for everyone, or null. */
+    getActive: () => getController()?.active ?? null
+  });
 });
