@@ -1,0 +1,12 @@
+# Release artifacts
+module.zip
+
+# Dependencies (none today; reserved for future tooling)
+node_modules/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
