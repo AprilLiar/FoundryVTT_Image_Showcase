@@ -1,37 +1,62 @@
 name: Release
 
-# Pushing a tag such as v0.1.0 builds module.zip and publishes a GitHub release
-# with module.json and module.zip attached. The stable manifest URL in
-# module.json (releases/latest/download/module.json) then points at that release.
+# A release is published whenever the version in module.json has no release yet:
+#  - on every push to main, for example after a pull request is merged
+#  - when the "Run workflow" button of the Actions tab is used
+#  - when a tag such as v1.2.3 is pushed (the tag then decides the version)
+# GitHub creates the tag itself, so nobody has to push one. To release, raise "version" in
+# module.json, describe the change in CHANGELOG.md and merge to main.
+# The stable manifest URL in module.json (releases/latest/download/module.json) then points at
+# the newest release.
 
 on:
   push:
+    branches:
+      - main
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
     env:
-      TAG: ${{ github.ref_name }}
       REPO: ${{ github.repository }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Check out
         uses: actions/checkout@v4
 
-      - name: Validate tag
+      - name: Work out the version
         run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="v$(jq -r .version module.json)"
+          fi
           if [[ ! "$TAG" =~ ^v[0-9]+(\.[0-9]+)*$ ]]; then
             echo "Tag '$TAG' must look like v1.2.3" >&2
             exit 1
           fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
           echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
 
+      - name: Skip when this version is already released
+        run: |
+          if gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
+            echo "Release $TAG already exists, nothing to do."
+            echo "SKIP=true" >> "$GITHUB_ENV"
+          fi
+
       - name: Stamp module.json
+        if: env.SKIP != 'true'
         run: |
           base="https://github.com/${REPO}"
           jq --arg version "$VERSION" \
@@ -44,6 +69,7 @@ jobs:
           cat module.json
 
       - name: Build module.zip
+        if: env.SKIP != 'true'
         run: |
           include=(module.json LICENSE README.md CHANGELOG.md)
           for dir in scripts styles lang templates packs assets; do
@@ -52,5 +78,25 @@ jobs:
           zip -r module.zip "${include[@]}"
           unzip -l module.zip
 
+      - name: Write release notes
+        if: env.SKIP != 'true'
+        run: |
+          # The CHANGELOG section of this version, or a one-line fallback.
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { found = 1; next }
+            /^## \[/ { found = 0 }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if [ -z "$(tr -d '[:space:]' < notes.md)" ]; then
+            echo "Release $TAG" > notes.md
+          fi
+          cat notes.md
+
       - name: Publish release
-        run: gh release create "$TAG" module.json module.zip --title "$TAG" --generate-notes
+        if: env.SKIP != 'true'
+        run: |
+          gh release create "$TAG" module.json module.zip \
+            --repo "$REPO" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --notes-file notes.md
