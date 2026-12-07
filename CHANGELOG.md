@@ -2,6 +2,11 @@
 
 All notable changes to this module are documented here.
 
+## [0.1.1]
+
+### Fixed
+- The catalogue page was empty in the Journal view (no toolbar, no tiles) after saving. In view mode Foundry drops the top element of a root template part, which removed the element the grid was drawn into. The template now wraps it, and the sheet falls back to its own element if it is ever missing.
+
 ## [0.1.0]
 
 First release. Built for Foundry VTT 14 (verified on 14.371), tested only outside of Foundry (see the README).

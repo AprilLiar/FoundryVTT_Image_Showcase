@@ -2,8 +2,10 @@ import { CATALOGUE_TEMPLATE, I18N_ROOT, MODULE_ID, SETTINGS } from "../constants
 import { makeEntry, readDefaults } from "../data/entry.mjs";
 import { escapeHtml } from "../util/dom.mjs";
 import { t } from "../util/i18n.mjs";
+import { logger } from "../logger.mjs";
 import { mountCatalogue } from "./catalogue-grid.mjs";
 import { readDisplayPrefs } from "./display.mjs";
+import { findHost } from "./host.mjs";
 import { openItemSettings } from "./item-dialog.mjs";
 
 const { JournalEntryPageHandlebarsSheet } = foundry.applications.sheets.journal;
@@ -48,25 +50,18 @@ export class CatalogueSheet extends JournalEntryPageHandlebarsSheet {
     this.#mount();
   }
 
-  /**
-   * The element that holds the catalogue. With a root part the application element can be the
-   * catalogue element itself, otherwise it is a descendant.
-   * @returns {HTMLElement|null}
-   */
-  #host() {
-    const element = this.element;
-    if (!element) return null;
-    return element.matches(".isc-catalogue") ? element : element.querySelector(".isc-catalogue");
-  }
-
   /** @returns {object[]} A deep copy of the items, safe to modify. */
   #entries() {
     return foundry.utils.deepClone(this.page.system.entries ?? []);
   }
 
   #mount() {
-    const host = this.#host();
-    if (!host) return;
+    const host = findHost(this.element);
+    if (!host) {
+      logger.warn("The catalogue sheet has no element to render into");
+      return;
+    }
+    logger.debug(`Mounting the catalogue of ${this.page.uuid} (${this.isView ? "view" : "edit"} mode)`);
     const page = this.page;
     mountCatalogue(host, {
       entries: this.#entries(),

@@ -25,7 +25,8 @@ const MODULES = [
   "./overlay.test.mjs",
   "./presentation.test.mjs",
   "./media-playback.test.mjs",
-  "./smoke.test.mjs"
+  "./smoke.test.mjs",
+  "./host.test.mjs"
 ];
 
 const server = await startServer(root);
