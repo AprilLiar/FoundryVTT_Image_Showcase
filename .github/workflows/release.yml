@@ -1,0 +1,56 @@
+name: Release
+
+# Pushing a tag such as v0.1.0 builds module.zip and publishes a GitHub release
+# with module.json and module.zip attached. The stable manifest URL in
+# module.json (releases/latest/download/module.json) then points at that release.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Validate tag
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "Tag '$TAG' must look like v1.2.3" >&2
+            exit 1
+          fi
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+
+      - name: Stamp module.json
+        run: |
+          base="https://github.com/${REPO}"
+          jq --arg version "$VERSION" \
+             --arg url "$base" \
+             --arg manifest "$base/releases/latest/download/module.json" \
+             --arg download "$base/releases/download/$TAG/module.zip" \
+             '.version = $version | .url = $url | .manifest = $manifest | .download = $download' \
+             module.json > module.stamped.json
+          mv module.stamped.json module.json
+          cat module.json
+
+      - name: Build module.zip
+        run: |
+          include=(module.json LICENSE README.md CHANGELOG.md)
+          for dir in scripts styles lang templates packs assets; do
+            if [ -d "$dir" ]; then include+=("$dir"); fi
+          done
+          zip -r module.zip "${include[@]}"
+          unzip -l module.zip
+
+      - name: Publish release
+        run: gh release create "$TAG" module.json module.zip --title "$TAG" --generate-notes

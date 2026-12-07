@@ -1,0 +1,10 @@
+{
+  "IMAGESHOWCASE": {
+    "Settings": {
+      "Debug": {
+        "Name": "Debug Logging",
+        "Hint": "Print additional diagnostic messages to the browser console. Applies to this browser only."
+      }
+    }
+  }
+}

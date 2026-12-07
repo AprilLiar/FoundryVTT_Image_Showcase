@@ -1,0 +1,35 @@
+{
+  "id": "foundryvtt-image-showcase",
+  "title": "FoundryVTT Image Showcase",
+  "description": "A system-agnostic module that improves the usage of the core Journals.",
+  "version": "0.1.0",
+  "authors": [
+    {
+      "name": "AprilLiar",
+      "url": "https://github.com/AprilLiar"
+    }
+  ],
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.371"
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/module.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "url": "https://github.com/AprilLiar/FoundryVTT_Image_Showcase",
+  "manifest": "https://github.com/AprilLiar/FoundryVTT_Image_Showcase/releases/latest/download/module.json",
+  "bugs": "https://github.com/AprilLiar/FoundryVTT_Image_Showcase/issues",
+  "changelog": "https://github.com/AprilLiar/FoundryVTT_Image_Showcase/releases",
+  "readme": "https://github.com/AprilLiar/FoundryVTT_Image_Showcase#readme",
+  "license": "LICENSE"
+}

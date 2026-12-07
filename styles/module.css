@@ -1,0 +1,7 @@
+/*
+ * Styles for FoundryVTT Image Showcase.
+ *
+ * Scope every rule under a class owned by this module (for example
+ * ".foundryvtt-image-showcase") so nothing leaks into core or other packages.
+ * Prefer Foundry's own CSS variables (--color-*, --font-*) over hard-coded values.
+ */
